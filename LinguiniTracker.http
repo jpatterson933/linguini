@@ -1,0 +1,6 @@
+@LinguiniTracker_HostAddress = http://localhost:5216
+
+GET {{LinguiniTracker_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
