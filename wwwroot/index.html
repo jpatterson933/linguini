@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linguini Activity Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .primary-btn {
+            background: #667eea;
+            color: white;
+            width: 100%;
+            font-size: 18px;
+        }
+
+        .primary-btn:hover {
+            background: #5568d3;
+        }
+
+        .activity-selection {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .activity-selection.visible {
+            display: block;
+        }
+
+        .activity-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .activity-btn {
+            background: #e2e8f0;
+            color: #2d3748;
+            border: 3px solid transparent;
+        }
+
+        .activity-btn.selected {
+            background: #667eea;
+            color: white;
+            border: 3px solid #5568d3;
+        }
+
+        .activity-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .activity-btn.selected:hover {
+            background: #5568d3;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-btn {
+            background: #48bb78;
+            color: white;
+            flex: 1;
+        }
+
+        .save-btn:hover {
+            background: #38a169;
+        }
+
+        .cancel-btn {
+            background: #e53e3e;
+            color: white;
+            flex: 1;
+        }
+
+        .cancel-btn:hover {
+            background: #c53030;
+        }
+
+        .summary-btn {
+            background: #48bb78;
+            color: white;
+        }
+
+        .summary-btn:hover {
+            background: #38a169;
+        }
+
+        .summary-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .summary-content {
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f7fafc;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .recent-activities {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f7fafc;
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+
+        .activity-type {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .activity-time {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .selection-count {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐕 Linguini Activity Tracker</h1>
+
+        <div class="card">
+            <h2>Log Activity</h2>
+            <div id="logMessage"></div>
+
+            <div id="logPrompt">
+                <button class="primary-btn" onclick="showActivitySelection()">Log Activity</button>
+            </div>
+
+            <div id="activitySelection" class="activity-selection">
+                <div class="selection-count" id="selectionCount">Select one or more activities</div>
+                <div class="activity-buttons">
+                    <button class="activity-btn" data-type="Walk" onclick="toggleActivity('Walk')">Walk</button>
+                    <button class="activity-btn" data-type="Meal" onclick="toggleActivity('Meal')">Meal</button>
+                    <button class="activity-btn" data-type="DogPark" onclick="toggleActivity('DogPark')">Dog Park</button>
+                    <button class="activity-btn" data-type="Beach" onclick="toggleActivity('Beach')">Beach</button>
+                    <button class="activity-btn" data-type="LongWalk" onclick="toggleActivity('LongWalk')">Long Walk</button>
+                    <button class="activity-btn" data-type="Run" onclick="toggleActivity('Run')">Run</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="save-btn" onclick="saveActivities()">Save</button>
+                    <button class="cancel-btn" onclick="cancelSelection()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Activity Summary</h2>
+            <div class="summary-buttons">
+                <button class="summary-btn" onclick="loadSummary('weekly')">Weekly</button>
+                <button class="summary-btn" onclick="loadSummary('monthly')">Monthly</button>
+            </div>
+            <div id="summaryContent" class="summary-content"></div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Activities</h2>
+            <div id="recentActivities" class="recent-activities"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let selectedActivities = [];
+
+        function showActivitySelection() {
+            document.getElementById('logPrompt').style.display = 'none';
+            document.getElementById('activitySelection').classList.add('visible');
+        }
+
+        function toggleActivity(type) {
+            const button = document.querySelector(`[data-type="${type}"]`);
+            button.classList.toggle('selected');
+
+            if (selectedActivities.includes(type)) {
+                selectedActivities = selectedActivities.filter(t => t !== type);
+            } else {
+                selectedActivities.push(type);
+            }
+
+            updateSelectionCount();
+        }
+
+        function updateSelectionCount() {
+            const count = selectedActivities.length;
+            const text = count === 0
+                ? 'Select one or more activities'
+                : `${count} ${count === 1 ? 'activity' : 'activities'} selected`;
+            document.getElementById('selectionCount').textContent = text;
+        }
+
+        function cancelSelection() {
+            resetActivitySelection();
+        }
+
+        function resetActivitySelection() {
+            selectedActivities = [];
+            document.querySelectorAll('.activity-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('logPrompt').style.display = 'block';
+            document.getElementById('activitySelection').classList.remove('visible');
+            updateSelectionCount();
+        }
+
+        async function saveActivities() {
+            if (selectedActivities.length === 0) {
+                showMessage('Please select at least one activity', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/activities/batch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(selectedActivities)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showMessage(`${result.count} ${result.count === 1 ? 'activity' : 'activities'} logged successfully!`);
+                    resetActivitySelection();
+                    loadRecentActivities();
+                }
+            } catch (error) {
+                console.error('Error logging activities:', error);
+                showMessage('Error logging activities', 'error');
+            }
+        }
+
+        async function loadSummary(period) {
+            try {
+                const response = await fetch(`${API_BASE}/summary/${period}`);
+                const summary = await response.json();
+                displaySummary(summary);
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+
+        async function loadRecentActivities() {
+            try {
+                const response = await fetch(`${API_BASE}/activities`);
+                const activities = await response.json();
+                displayRecentActivities(activities);
+            } catch (error) {
+                console.error('Error loading activities:', error);
+            }
+        }
+
+        function displaySummary(summary) {
+            const content = document.getElementById('summaryContent');
+            const activityTypes = {
+                'Walk': 'Walk',
+                'Meal': 'Meal',
+                'DogPark': 'Dog Park',
+                'Beach': 'Beach',
+                'LongWalk': 'Long Walk',
+                'Run': 'Run'
+            };
+
+            let html = `<h3>${summary.period}</h3>`;
+
+            for (const [type, count] of Object.entries(summary.activityCounts)) {
+                const displayName = activityTypes[type] || type;
+                html += `
+                    <div class="summary-item">
+                        <span>${displayName}</span>
+                        <span>${count}</span>
+                    </div>
+                `;
+            }
+
+            html += `<div class="total">Total Activities: ${summary.totalActivities}</div>`;
+            content.innerHTML = html;
+        }
+
+        function displayRecentActivities(activities) {
+            const container = document.getElementById('recentActivities');
+            const activityTypes = {
+                'Walk': 'Walk',
+                'Meal': 'Meal',
+                'DogPark': 'Dog Park',
+                'Beach': 'Beach',
+                'LongWalk': 'Long Walk',
+                'Run': 'Run'
+            };
+
+            if (activities.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096;">No activities logged yet</p>';
+                return;
+            }
+
+            const html = activities.slice(0, 20).map(activity => {
+                const date = new Date(activity.timestamp);
+                const displayName = activityTypes[activity.type] || activity.type;
+                return `
+                    <div class="activity-item">
+                        <span class="activity-type">${displayName}</span>
+                        <span class="activity-time">${formatDate(date)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+
+            return date.toLocaleDateString();
+        }
+
+        function showMessage(text, type = 'success') {
+            const msgDiv = document.getElementById('logMessage');
+            msgDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => msgDiv.innerHTML = '', 3000);
+        }
+
+        loadRecentActivities();
+    </script>
+</body>
+</html>
